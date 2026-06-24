@@ -9,11 +9,13 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
+// Client wraps the OpenAI API client for embeddings and completions.
 type Client struct {
 	api   *openai.Client
 	model string
 }
 
+// New returns an LLM Client for the given API key and model.
 func New(apiKey, model string) *Client {
 	return &Client{
 		api:   openai.NewClient(apiKey),
@@ -21,6 +23,7 @@ func New(apiKey, model string) *Client {
 	}
 }
 
+// Embed returns the vector embedding for text.
 func (c *Client) Embed(ctx context.Context, text string) ([]float32, error) {
 	tracer := otel.Tracer("llm")
 	ctx, span := tracer.Start(ctx, "llm.embed")
@@ -44,6 +47,7 @@ func (c *Client) Embed(ctx context.Context, text string) ([]float32, error) {
 	return resp.Data[0].Embedding, nil
 }
 
+// Complete returns the model's completion for prompt.
 func (c *Client) Complete(ctx context.Context, prompt string) (string, error) {
 	tracer := otel.Tracer("llm")
 	ctx, span := tracer.Start(ctx, "llm.complete")

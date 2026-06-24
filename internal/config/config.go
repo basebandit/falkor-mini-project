@@ -21,12 +21,14 @@ type Config struct {
 	HTTPPort string `env:"HTTP_PORT" envDefault:"8080"`
 }
 
+// PostgresDSN builds the Postgres connection string from config.
 func (c *Config) PostgresDSN() string {
 	return fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=disable",
 		c.PostgresUser, c.PostgresPassword,
 		c.PostgresHost, c.PostgresPort, c.PostgresDB)
 }
 
+// FalkorAddr returns the FalkorDB host:port address.
 func (c *Config) FalkorAddr() string {
 	return fmt.Sprintf("%s:%d", c.FalkorHost, c.FalkorPort)
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/basebandit/falkor-mini-project/internal/memory"
 )
 
+// Server holds the dependencies shared across HTTP handlers.
 type Server struct {
 	cfg    *config.Config
 	llm    *llm.Client
@@ -19,6 +20,7 @@ type Server struct {
 	logger *slog.Logger
 }
 
+// New returns a Server wired with the given dependencies.
 func New(cfg *config.Config, llmClient *llm.Client, mem *memory.Store, graphStore *graph.Store, logger *slog.Logger) *Server {
 	return &Server{
 		cfg:    cfg,

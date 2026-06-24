@@ -10,10 +10,12 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
+// Store is a tenant-scoped pgvector-backed memory store.
 type Store struct {
 	pool *pgxpool.Pool
 }
 
+// New connects to Postgres at dsn and initializes the memory schema.
 func New(ctx context.Context, dsn string) (*Store, error) {
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
@@ -49,6 +51,7 @@ func (s *Store) init(ctx context.Context) error {
 	return nil
 }
 
+// Add stores content and its embedding under the given tenant.
 func (s *Store) Add(ctx context.Context, tenantID, content string, embedding []float32) error {
 	tracer := otel.Tracer("memory")
 	ctx, span := tracer.Start(ctx, "memory.add")
@@ -64,6 +67,7 @@ func (s *Store) Add(ctx context.Context, tenantID, content string, embedding []f
 	return err
 }
 
+// Search returns up to limit memories for the tenant most similar to query.
 func (s *Store) Search(ctx context.Context, tenantID string, query []float32, limit int) ([]string, error) {
 	tracer := otel.Tracer("memory")
 	ctx, span := tracer.Start(ctx, "memory.search")
@@ -96,6 +100,7 @@ func (s *Store) Search(ctx context.Context, tenantID string, query []float32, li
 	return results, rows.Err()
 }
 
+// Close releases the underlying connection pool.
 func (s *Store) Close() {
 	s.pool.Close()
 }

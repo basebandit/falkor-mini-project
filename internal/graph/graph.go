@@ -9,10 +9,12 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 )
 
+// Store is a FalkorDB-backed graph store with per-tenant isolation.
 type Store struct {
 	db *falkordb.FalkorDB
 }
 
+// New connects to FalkorDB at addr.
 func New(addr string) (*Store, error) {
 	opts := falkordb.ConnectionOption{Addr: addr}
 	db, err := falkordb.FalkorDBNew(&opts)
@@ -28,6 +30,7 @@ func (s *Store) graphForTenant(tenantID string) *falkordb.Graph {
 	return s.db.SelectGraph("tenant_" + tenantID)
 }
 
+// AddFact runs a write Cypher statement against the tenant's graph.
 func (s *Store) AddFact(ctx context.Context, tenantID, cypher string, params map[string]interface{}) error {
 	tracer := otel.Tracer("graph")
 	_, span := tracer.Start(ctx, "graph.write")
@@ -42,6 +45,7 @@ func (s *Store) AddFact(ctx context.Context, tenantID, cypher string, params map
 	return err
 }
 
+// Query runs a read Cypher statement against the tenant's graph and returns the rows.
 func (s *Store) Query(ctx context.Context, tenantID, cypher string, params map[string]interface{}) ([][]interface{}, error) {
 	tracer := otel.Tracer("graph")
 	_, span := tracer.Start(ctx, "graph.query")
